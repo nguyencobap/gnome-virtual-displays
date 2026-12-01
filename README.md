@@ -12,6 +12,9 @@ TeamViewer dependency or connection to Screen Privacy.
 - **Super+Shift+F12** restores physical displays without enabling anything. The
   shortcut is configurable in Settings.
 - Disabling the extension stops its helper and restores the original layout.
+- Manually enabled displays remain active across screen lock to preserve the
+  prepared capture layout. Settings and the restore shortcut are unavailable
+  while locked and become available again after unlocking.
 
 Turn virtual displays on **before connecting the remote viewer**, and wait for
 **Virtual displays are active**. If already connected, disconnect and reconnect
@@ -116,8 +119,8 @@ To release, update `version-name` in `extension/metadata.json`, commit it, and p
 a matching tag:
 
 ```sh
-git tag v0.5.1
-git push origin main v0.5.1
+git tag v0.5.2
+git push origin main v0.5.2
 ```
 
 CI rejects mismatched version tags. A passing tag build creates a GitHub Release

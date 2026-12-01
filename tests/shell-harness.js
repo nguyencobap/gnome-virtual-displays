@@ -5,16 +5,20 @@ import {state as testState} from './test-process.js';
 let testKeyboard = null;
 let testInstance = null;
 let preferencesRequested = 0;
+const destroyedWidgets = {icon: 0, status: 0, toggle: 0, preferences: 0};
 const originalEnable = VirtualDisplaysExtension.prototype.enable;
 VirtualDisplaysExtension.prototype.enable = function () {
     testInstance = this;
     originalEnable.call(this);
+    for (const name of Object.keys(destroyedWidgets))
+        this[`_${name}`].connect('destroy', () => destroyedWidgets[name]++);
 };
 VirtualDisplaysExtension.prototype.openPreferences = () => preferencesRequested++;
 const xml = `<node><interface name="org.local.TeamViewer2K.Test">
 <method name="Snapshot"><arg type="s" direction="out"/></method>
 <method name="Toggle"/><method name="Settings"/>
 <method name="Disable"/><method name="Enable"/><method name="FailNext"/>
+<method name="Lock"/><method name="Unlock"/>
 <method name="PressKeys"><arg type="au" direction="in"/></method>
 <method name="Capture"><arg type="s" direction="in"/></method>
 </interface></node>`;
@@ -24,6 +28,9 @@ VirtualDisplaysExtension.testExport = Gio.DBusExportedObject.wrapJSObject(xml, {
             status: testInstance?._status?.label.text, switchOn: testInstance?._toggle?.state, hasToggle: Boolean(testInstance?._toggle),
             shortcut: testInstance?._settings?.get_strv('restore-displays'),
             binding: testInstance?._bindingRegistered,
+            destroyedWidgets,
+            signalsCleared: testInstance?._sessionId === null && testInstance?._toggleId === null && testInstance?._preferencesId === null,
+            controlsSensitive: testInstance?._active ? testInstance._toggle.reactive && testInstance._preferences.reactive : false,
             icon: testInstance?._icon?.icon_name, controller: testState.controller,
             requested: testState.requested, preferencesRequested,
             panelRemoved: testInstance?._button === null});
@@ -43,6 +50,8 @@ VirtualDisplaysExtension.testExport = Gio.DBusExportedObject.wrapJSObject(xml, {
     Disable() { Main.extensionManager.disableExtension('teamviewer-2k@nguyencobap.github.io'); },
     Enable() { Main.extensionManager.enableExtension('teamviewer-2k@nguyencobap.github.io'); },
     FailNext() { testState.fail = true; },
+    Lock() { Main.sessionMode.pushMode('unlock-dialog'); },
+    Unlock() { Main.sessionMode.popMode('unlock-dialog'); },
     async CaptureAsync([path], invocation) {
         try {
             Main.overview.hide();

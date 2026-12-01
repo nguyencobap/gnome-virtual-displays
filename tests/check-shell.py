@@ -80,6 +80,13 @@ with tempfile.TemporaryDirectory(prefix="teamviewer-2k-shell-") as temporary:
         assert current["switchOn"] and current["icon"] == "display-projector-symbolic"
         call("org.gnome.Mutter.RemoteDesktop", first, "org.gnome.Mutter.RemoteDesktop.Session", "Stop")
         assert snapshot()["state"] == "on", "Disconnect must not change manual state"
+        action("Lock")
+        current = wait(lambda s: s["active"] and not s["binding"])
+        assert current["state"] == "on" and current["switchOn"] and current["controller"] == "active"
+        assert not current["controlsSensitive"], "Locked controls must not alter the prepared layout"
+        action("Unlock")
+        current = wait(lambda s: s["binding"] and s["controlsSensitive"])
+        assert current["state"] == "on", "Unlock must retain the manually prepared layout"
         action("Toggle")
         current = wait(lambda s: s["state"] == "off")
         assert not current["switchOn"] and current["controller"] == "inactive"
@@ -93,7 +100,9 @@ with tempfile.TemporaryDirectory(prefix="teamviewer-2k-shell-") as temporary:
         action("Toggle")
         wait(lambda s: s["state"] == "on")
         action("Disable")
-        wait(lambda s: not s["active"] and s["panelRemoved"] and s["controller"] == "inactive")
+        current = wait(lambda s: not s["active"] and s["panelRemoved"] and s["controller"] == "inactive")
+        assert current["signalsCleared"], "Every long-lived signal must be disconnected"
+        assert current["destroyedWidgets"] == dict(icon=1, status=1, toggle=1, preferences=1)
         action("Enable")
         wait(lambda s: s["active"] and s["state"] == "off")
         action("FailNext")

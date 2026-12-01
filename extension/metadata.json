@@ -10,6 +10,6 @@
     "unlock-dialog"
   ],
   "settings-schema": "org.gnome.shell.extensions.teamviewer-2k",
-  "version-name": "0.5.1",
+  "version-name": "0.5.2",
   "url": "https://github.com/nguyencobap/gnome-virtual-displays"
 }

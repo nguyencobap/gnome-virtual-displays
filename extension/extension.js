@@ -23,7 +23,7 @@ export default class VirtualDisplaysExtension extends Extension {
         this._toggle = new PopupMenu.PopupSwitchMenuItem('Virtual displays', false);
         this._toggleId = this._toggle.connect('toggled', (_item, enabled) => this._apply(enabled));
         this._preferences = new PopupMenu.PopupMenuItem('Settings');
-        this._preferences.connect('activate', () => this.openPreferences());
+        this._preferencesId = this._preferences.connect('activate', () => this.openPreferences());
         this._button.menu.addMenuItem(this._status);
         this._button.menu.addMenuItem(this._toggle);
         this._button.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -97,22 +97,42 @@ export default class VirtualDisplaysExtension extends Extension {
     }
 
     disable() {
+        // unlock-dialog keeps manually enabled virtual displays across screen lock,
+        // preserving the prepared remote-capture layout; controls are disabled while locked.
         this._active = false;
         ++this._request;
         if (this._bindingRegistered)
             Main.wm.removeKeybinding('restore-displays');
         this._bindingRegistered = false;
-        Main.sessionMode.disconnect(this._sessionId);
+        if (this._sessionId) {
+            Main.sessionMode.disconnect(this._sessionId);
+            this._sessionId = null;
+        }
         // GNOME disable is synchronous; the shared queue finishes restoration after a pending start.
         setEnabled(this.path, false, () => {}).catch(error => console.error(error));
-        this._toggle.disconnect(this._toggleId);
-        this._toggleId = null;
-        this._button.destroy();
-        this._button = null;
-        this._icon = null;
-        this._status = null;
+        if (this._toggleId) {
+            this._toggle.disconnect(this._toggleId);
+            this._toggleId = null;
+        }
+        if (this._toggle)
+            this._toggle.destroy();
         this._toggle = null;
+        if (this._preferencesId) {
+            this._preferences.disconnect(this._preferencesId);
+            this._preferencesId = null;
+        }
+        if (this._preferences)
+            this._preferences.destroy();
         this._preferences = null;
+        if (this._status)
+            this._status.destroy();
+        this._status = null;
+        if (this._icon)
+            this._icon.destroy();
+        this._icon = null;
+        if (this._button)
+            this._button.destroy();
+        this._button = null;
         this._settings = null;
     }
 }
