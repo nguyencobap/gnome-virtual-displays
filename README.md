@@ -119,8 +119,8 @@ To release, update `version-name` in `extension/metadata.json`, commit it, and p
 a matching tag:
 
 ```sh
-git tag v0.5.2
-git push origin main v0.5.2
+git tag v0.5.3
+git push origin main v0.5.3
 ```
 
 CI rejects mismatched version tags. A passing tag build creates a GitHub Release

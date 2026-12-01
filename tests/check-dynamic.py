@@ -34,6 +34,7 @@ with tempfile.TemporaryDirectory(prefix='virtual-displays-native-') as temporary
         return [(tuple(item[:5]),tuple((spec[0],modes[spec[0]]) for spec in item[5])) for item in data[2]]
     def wait(check, timeout=20):
         deadline=time.monotonic()+timeout
+        value=None
         while time.monotonic()<deadline:
             assert shell.poll() is None,'Private Shell exited'
             if helper is not None and helper.poll() is not None:
@@ -43,7 +44,7 @@ with tempfile.TemporaryDirectory(prefix='virtual-displays-native-') as temporary
                 if check(value):return value
             except GLib.Error:pass
             time.sleep(.05)
-        raise AssertionError('Timed out waiting for private display layout')
+        raise AssertionError(f'Timed out waiting for private display layout: {value!r}')
     try:
         baseline=wait(lambda data:len(data)==2)
         initial=state()

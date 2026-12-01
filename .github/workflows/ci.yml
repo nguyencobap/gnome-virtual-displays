@@ -11,7 +11,7 @@ on:
         description: Existing release tag to build and publish
         type: string
         required: true
-        default: v0.5.2
+        default: v0.5.3
       publish_to_ego:
         description: Submit the selected tag to GNOME Extensions
         type: boolean

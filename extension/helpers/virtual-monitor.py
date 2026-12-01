@@ -176,18 +176,19 @@ def main():
             deadline = time.monotonic() + 10
             before = original_connectors | set(connectors)
             while time.monotonic() < deadline:
+                found = [spec[0] for spec, _modes, _properties in display_state()[1] if spec[0] not in before]
+                if len(found) > 1:
+                    raise ValueError("Another virtual display appeared during setup; retry activation")
+                if found:
+                    connectors.append(found[0])
                 if GLib.MainContext.default().pending():
                     GLib.MainContext.default().iteration(False)
                 if stopping:
                     raise ValueError("Activation cancelled")
                 if failed:
                     raise ValueError("Virtual display stream failed")
-                found = [spec[0] for spec, _modes, _properties in display_state()[1] if spec[0] not in before]
-                if len(found) == 1:
-                    connectors.append(found[0])
+                if found:
                     break
-                if len(found) > 1:
-                    raise ValueError("Another virtual display appeared during setup; retry activation")
                 time.sleep(.05)
             else:
                 raise ValueError("Virtual display did not appear")
@@ -208,9 +209,15 @@ def main():
             except GLib.Error as error:
                 print(f"Session cleanup: {error.message}", file=sys.stderr, flush=True)
         try:
+            # Stop schedules an idle monitor reload; restoring before it can lose the saved layout.
+            deadline = time.monotonic() + 10
+            while any(spec[0] in connectors for spec, _modes, _properties in display_state()[1]):
+                if time.monotonic() >= deadline:
+                    raise ValueError("Virtual displays did not disappear before layout restoration")
+                time.sleep(.05)
             restore_layout()
-        except GLib.Error as error:
-            print(f"Layout restore failed: {error.message}", file=sys.stderr, flush=True)
+        except (GLib.Error, ValueError) as error:
+            print(f"Layout restore failed: {error}", file=sys.stderr, flush=True)
             failed = True
     return 1 if failed else 0
 
