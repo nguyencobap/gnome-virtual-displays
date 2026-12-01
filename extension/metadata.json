@@ -1,0 +1,15 @@
+{
+  "uuid": "teamviewer-2k@nguyencobap.github.io",
+  "name": "Virtual Displays",
+  "description": "Manually create configurable virtual displays, replace selected physical displays or extend the desktop, then restore the original layout.",
+  "shell-version": [
+    "50"
+  ],
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.teamviewer-2k",
+  "version-name": "0.5.1",
+  "url": "https://github.com/nguyencobap/gnome-virtual-displays"
+}

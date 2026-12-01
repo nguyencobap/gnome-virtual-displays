@@ -1,0 +1,16 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.teamviewer-2k" path="/org/gnome/shell/extensions/teamviewer-2k/">
+    <key name="virtual-displays" type="s">
+      <default>'[{"width":2560,"height":1440,"replace":"@primary","primary":true}]'</default>
+      <summary>Virtual displays with resolution, replacement target and primary selection</summary>
+    </key>
+    <key name="restore-displays" type="as">
+      <default>['&lt;Super&gt;&lt;Shift&gt;F12']</default>
+      <summary>Restore physical displays</summary>
+    </key>
+    <key name="replacement-monitor" type="s">
+      <default>''</default>
+      <summary>Physical display connector to replace, or empty for the current primary</summary>
+    </key>
+  </schema>
+</schemalist>

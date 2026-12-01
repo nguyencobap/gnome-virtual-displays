@@ -1,0 +1,6 @@
+/dist/
+*.shell-extension.zip
+**/gschemas.compiled
+**/__pycache__/
+*.pyc
+/legacy-units-backup/
