@@ -1,0 +1,7 @@
+/* PanelMenu.ButtonBox overrides get_preferred_width/height, so St min/max-width/height
+   and border are ignored; width = icon (16px) + 2 * hpadding.
+   ponytail: 8px assumes the default 32px (2.2em) panel; bigger fonts give an oval. */
+.virtual-displays-panel-button {
+    -natural-hpadding: 8px;
+    -minimum-hpadding: 8px;
+}

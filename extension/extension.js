@@ -17,7 +17,10 @@ export default class VirtualDisplaysExtension extends Extension {
         this._state = 'changing';
         this._settings = this.getSettings();
         this._button = new PanelMenu.Button(0.5, 'Virtual Displays');
-        this._icon = new St.Icon({icon_name: 'video-display-symbolic', style_class: 'system-status-icon'});
+        this._button.add_style_class_name('virtual-displays-panel-button');
+        this._icon = new St.Icon({icon_name: 'video-display-symbolic', icon_size: 16,
+            style_class: 'system-status-icon'});
+        this._icon.set_style('icon-size: 16px; padding: 0; margin: 0;');
         this._button.add_child(this._icon);
         this._status = new PopupMenu.PopupMenuItem('Starting…', {reactive: false});
         this._toggle = new PopupMenu.PopupSwitchMenuItem('Virtual displays', false);

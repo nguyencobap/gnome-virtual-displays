@@ -17,7 +17,7 @@ if os.environ.get("GITHUB_REF_TYPE") == "tag":
 
 runtime = {"extension.js", "process.js", "prefs.js", "metadata.json",
            "helpers/layout.py", "helpers/virtual-monitor.py", "helpers/check-dependencies.py",
-           "schemas/org.gnome.shell.extensions.teamviewer-2k.gschema.xml"}
+           "schemas/org.gnome.shell.extensions.teamviewer-2k.gschema.xml", "stylesheet.css"}
 with zipfile.ZipFile(root / "dist/virtual-displays.shell-extension.zip") as archive:
     files = {name for name in archive.namelist() if not name.endswith("/")}
     assert files == runtime | {"LICENSE"}, files
